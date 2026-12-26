@@ -79,27 +79,24 @@ class FileRenameOperationTest {
         assertFalse(sourceFile.exists(), "The source file should have been renamed");
         assertTrue(destinationFile.exists(), "The destination file should exist");
     }
-    
+
     @Test
-  void testRunFileRenameOperationWithMissingSource() throws Exception {
-    FreeStyleProject project =
-            jenkins.createFreeStyleProject("fileRenameMissingSource");
+    void testRunFileRenameOperationWithMissingSource() throws Exception {
+        FreeStyleProject project = jenkins.createFreeStyleProject("fileRenameMissingSource");
 
-    FilePath workspace = jenkins.jenkins.getWorkspaceFor(project);
-    assertNotNull(workspace);
+        FilePath workspace = jenkins.jenkins.getWorkspaceFor(project);
+        assertNotNull(workspace);
 
-    assertFalse(workspace.child("missing-source.txt").exists());
+        assertFalse(workspace.child("missing-source.txt").exists());
 
-    FileRenameOperation operation =
-            new FileRenameOperation("missing-source.txt", "destination.txt");
+        FileRenameOperation operation = new FileRenameOperation("missing-source.txt", "destination.txt");
 
-    project.getBuildersList().add(
-            new FileOperationsBuilder(List.of(operation)));
+        project.getBuildersList().add(new FileOperationsBuilder(List.of(operation)));
 
-    FreeStyleBuild build = project.scheduleBuild2(0).get();
+        FreeStyleBuild build = project.scheduleBuild2(0).get();
 
-    assertEquals(Result.FAILURE, build.getResult());
-    assertFalse(workspace.child("destination.txt").exists());
-    jenkins.assertLogContains("missing-source.txt doesn't exist.", build);
-}
+        assertEquals(Result.FAILURE, build.getResult());
+        assertFalse(workspace.child("destination.txt").exists());
+        jenkins.assertLogContains("missing-source.txt doesn't exist.", build);
+    }
 }
