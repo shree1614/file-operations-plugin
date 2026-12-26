@@ -12,17 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
+          ref: 83cb1acd5170656903d8d1fe082b05bc83f1fb7a
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-      - name: Format temporary checkout and show changes
-        run: |
-          mvn -B -ntp spotless:apply
-          git diff --check
-          git diff -- src/test/java/sp/sd/fileoperations/FileRenameOperationTest.java
-      - name: Run file rename tests
-        run: mvn -B -ntp -Dtest=FileRenameOperationTest test
+      - name: Verify formatting without modifying files
+        run: mvn -B -ntp spotless:check
+      - name: Run complete plugin verification
+        run: mvn -B -ntp verify
