@@ -14,13 +14,30 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          repository: jenkinsci/file-operations-plugin
+          ref: 69f4e7454322b9e04de8e00950a4f5037bfcf7f5
+          persist-credentials: false
+          path: upstream
+      - uses: actions/checkout@v5
+        with:
+          repository: shree1614/file-operations-plugin
           ref: 83cb1acd5170656903d8d1fe082b05bc83f1fb7a
           persist-credentials: false
+          path: contribution
+      - name: Apply the single test change to latest upstream
+        run: |
+          test "$(git -C upstream hash-object src/test/java/sp/sd/fileoperations/FileRenameOperationTest.java)" = "1e5b4acd27de661f6e1c528d2b4ddb3a91b7bc7d"
+          test "$(git -C contribution hash-object src/test/java/sp/sd/fileoperations/FileRenameOperationTest.java)" = "7318c6e6c7b4376ea97ed5630486c6de0ef4f6ba"
+          cp contribution/src/test/java/sp/sd/fileoperations/FileRenameOperationTest.java upstream/src/test/java/sp/sd/fileoperations/FileRenameOperationTest.java
+          git -C upstream diff --check
+          git -C upstream diff --stat
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
       - name: Verify formatting without modifying files
+        working-directory: upstream
         run: mvn -B -ntp spotless:check
       - name: Run complete plugin verification
+        working-directory: upstream
         run: mvn -B -ntp verify
